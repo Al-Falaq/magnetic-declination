@@ -151,6 +151,24 @@ function requireString(array $manifest, string $field): string
 }
 
 /**
+ * Assert that a manifest field is a valid YYYY-MM-DD date.
+ *
+ * @param array<mixed, mixed> $record Decoded JSON object.
+ * @param string $field Required field name.
+ * @return string Validated date.
+ */
+function requireDate(array $record, string $field): string
+{
+    $value = requireString($record, $field);
+    if (preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/', $value) !== 1
+        || checkdate((int) substr($value, 5, 2), (int) substr($value, 8, 2), (int) substr($value, 0, 4)) !== true) {
+        fail("manifest field {$field} must be a valid YYYY-MM-DD date.");
+    }
+
+    return $value;
+}
+
+/**
  * Assert that a manifest field is a finite decimal-year number.
  *
  * @param array<mixed, mixed> $record Decoded JSON object.
@@ -227,7 +245,9 @@ if (! in_array($status, ['research', 'admitted'], true)) {
 
 $required = [
     'dataset_id', 'revision', 'source_url', 'access_date', 'version', 'license',
-    'owner', 'valid_from', 'valid_to', 'sha256', 'previous_revision', 'data_file',
+    'owner', 'valid_from', 'valid_to', 'sha256', 'previous_revision',
+    'snapshot_id', 'effective_date', 'generator_pin', 'signed_release_ref',
+    'data_file',
 ];
 foreach ($required as $field) {
     if (! array_key_exists($field, $manifest)) {
@@ -259,8 +279,9 @@ if ($previous !== null && (! is_string($previous) || trim($previous) === '' || $
 }
 
 $admissionFields = ['source_url', 'access_date', 'version', 'license', 'owner'];
+$attestationFields = ['snapshot_id', 'effective_date', 'generator_pin', 'signed_release_ref'];
 if ($status === 'research') {
-    foreach ($admissionFields as $field) {
+    foreach ([...$admissionFields, ...$attestationFields] as $field) {
         if ($manifest[$field] !== null) {
             fail("research manifest field {$field} must remain null until the model admission ADR is accepted.");
         }
@@ -272,11 +293,11 @@ if ($status === 'research') {
     foreach ($admissionFields as $field) {
         requireString($manifest, $field);
     }
-    $accessDate = requireString($manifest, 'access_date');
-    if (preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/', $accessDate) !== 1
-        || checkdate((int) substr($accessDate, 5, 2), (int) substr($accessDate, 8, 2), (int) substr($accessDate, 0, 4)) !== true) {
-        fail('access_date must be a valid YYYY-MM-DD date.');
+    foreach ($attestationFields as $field) {
+        requireString($manifest, $field);
     }
+    requireDate($manifest, 'access_date');
+    requireDate($manifest, 'effective_date');
     if (! str_starts_with(requireString($manifest, 'source_url'), 'https://')) {
         fail('source_url must be an https:// primary source.');
     }

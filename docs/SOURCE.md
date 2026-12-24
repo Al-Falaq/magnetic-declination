@@ -8,9 +8,11 @@ values chosen to prove port plumbing; they are **not** a measured or modeled
 declination and must never be used for real compass navigation.
 
 `docs/source-manifest.json` records the identity, revision, admission state,
-declared validity range, predecessor revision and canonical SHA-256 digest of
-that inert array. The `source_url`, `access_date`, `version`, `license` and
-`owner` fields are deliberately `null` while `status` is `research`: the
+declared validity range, predecessor revision, P3 §11 attestation fields
+(`snapshot_id`, `effective_date`, `generator_pin`, `signed_release_ref`) and
+canonical SHA-256 digest of that inert array. The `source_url`, `access_date`,
+`version`, `license`, `owner` and four attestation fields are deliberately
+`null` while `status` is `research`: the
 [model admission ADR](governance/model-admission-adr.md) has not accepted any
 primary source or named owner. No concrete geomagnetic model, coefficient,
 owner or epoch may be named until that ADR is accepted.

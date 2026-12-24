@@ -27,7 +27,10 @@ public function at(Coordinates $coordinates, float $decimalYear): MagneticDeclin
 The constructor takes one explicit inert data array; there is no default
 source, no env lookup, no file read, no clock read and no network access in
 `src/`. `tests/NoIoTest.php` gates `src/` against I/O, network and clock calls
-and carries a seeded-violation probe so the gate cannot pass vacuously.
+(including `new DateTimeImmutable` / `new DateTime`, `hrtime`, `microtime`,
+`curl_*`, `stream_*`, `getenv`, superglobals and the `require`/`include`
+families) and carries a seeded-violation probe so the gate cannot pass
+vacuously.
 
 Because the example returns one constant declination for every coordinate inside
 its declared range, `$coordinates` is accepted to satisfy the interface and is
@@ -40,10 +43,12 @@ variation only from data accepted by the model-admission ADR.
 `src/Magnetic/Example/data/declination.php` is a plain PHP array literal under
 `declare(strict_types=1);` with no function calls, class declarations, I/O or
 autoload side effect. `docs/source-manifest.json` pins its identity, revision,
-declared validity range, predecessor revision (`null` for the first revision)
-and canonical SHA-256 digest. `tools/verify_manifest.php` verifies the schema,
-canonical digest, monotonic ranges, identity/range agreement, the research
-admission state and the inert-data token rule. The canonical digest sorts
+declared validity range, predecessor revision (`null` for the first revision),
+P3 §11 attestation fields (`snapshot_id`, `effective_date`, `generator_pin`,
+`signed_release_ref`) and canonical SHA-256 digest. `tools/verify_manifest.php`
+verifies the schema, canonical digest, monotonic ranges, identity/range
+agreement, the research admission state, required attestation on admitted
+revisions and the inert-data token rule. The canonical digest sorts
 associative keys recursively and encodes with
 `JSON_PRESERVE_ZERO_FRACTION | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE`.
 

@@ -12,5 +12,9 @@
     "valid_to": 2030.0,
     "sha256": "b615bcd379456f8f19cf1a808687f03dafe7d8fe89ed19adce9dc786860b7836",
     "previous_revision": null,
+    "snapshot_id": null,
+    "effective_date": null,
+    "generator_pin": null,
+    "signed_release_ref": null,
     "data_file": "src/Magnetic/Example/data/declination.php"
 }

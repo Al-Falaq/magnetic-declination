@@ -13,10 +13,36 @@ final class NoIoTest extends TestCase
         'file_get_contents',
         'file_put_contents',
         'fopen',
+        'fread',
+        'fwrite',
+        'fclose',
+        'file',
+        'readfile',
+        'file_exists',
+        'is_file',
+        'is_readable',
+        'glob',
+        'scandir',
+        'opendir',
+        'mkdir',
+        'unlink',
+        'rename',
+        'tempnam',
+        'tmpfile',
+        'fsockopen',
+        'getenv',
+        'putenv',
         'exec',
         'shell_exec',
+        'system',
+        'passthru',
+        'popen',
+        'proc_open',
         'date',
         'time',
+        'hrtime',
+        'microtime',
+        'gettimeofday',
     ];
 
     /** @var array<int, int> */
@@ -29,6 +55,19 @@ final class NoIoTest extends TestCase
         T_EXIT,
         T_ECHO,
         T_PRINT,
+    ];
+
+    /** @var list<string> */
+    private const FORBIDDEN_SUPERGLOBALS = [
+        '$_SERVER',
+        '$_GET',
+        '$_POST',
+        '$_ENV',
+        '$_FILES',
+        '$_COOKIE',
+        '$_REQUEST',
+        '$_SESSION',
+        '$GLOBALS',
     ];
 
     public function testSrcHasNoIoNetworkOrClockCalls(): void
@@ -53,12 +92,30 @@ final class NoIoTest extends TestCase
 
     public function testScannerDetectsSeededViolation(): void
     {
-        $seeded = '<?php $a = file_get_contents("/etc/passwd"); $b = curl_init(); $c = DateTimeImmutable::now(); $d = date("Y");';
+        $seeded = '<?php'
+            . ' $a = file_get_contents("/etc/passwd");'
+            . ' $b = curl_init();'
+            . ' $c = DateTimeImmutable::now();'
+            . ' $d = date("Y");'
+            . ' $e = new DateTimeImmutable();'
+            . ' $f = hrtime(true);'
+            . ' $g = microtime(true);'
+            . ' $h = file("x");'
+            . ' $i = getenv("HOME");'
+            . ' $j = $_SERVER["argv"];';
 
-        self::assertSame(
-            ['file_get_contents', 'curl_', 'DateTimeImmutable::now', 'date'],
-            self::violations($seeded),
-        );
+        self::assertSame([
+            'file_get_contents',
+            'curl_',
+            'DateTimeImmutable::now',
+            'date',
+            'new DateTimeImmutable',
+            'hrtime',
+            'microtime',
+            'file',
+            'getenv',
+            '$_SERVER',
+        ], self::violations($seeded));
     }
 
     /**
@@ -82,13 +139,26 @@ final class NoIoTest extends TestCase
                 continue;
             }
 
+            if ($token[0] === T_VARIABLE && in_array($token[1], self::FORBIDDEN_SUPERGLOBALS, true)) {
+                $found[] = $token[1];
+                continue;
+            }
+
+            if ($token[0] === T_NEW) {
+                $constructed = self::constructedClass($tokens, $index);
+                if ($constructed === 'datetimeimmutable' || $constructed === 'datetime') {
+                    $found[] = 'new ' . ($constructed === 'datetimeimmutable' ? 'DateTimeImmutable' : 'DateTime');
+                }
+                continue;
+            }
+
             if ($token[0] !== T_STRING) {
                 continue;
             }
 
             $name = strtolower($token[1]);
-            if (str_starts_with($name, 'curl_')) {
-                $found[] = 'curl_';
+            if (str_starts_with($name, 'curl_') || str_starts_with($name, 'stream_')) {
+                $found[] = str_starts_with($name, 'curl_') ? 'curl_' : 'stream_';
                 continue;
             }
 
@@ -107,6 +177,29 @@ final class NoIoTest extends TestCase
         }
 
         return array_values(array_unique($found));
+    }
+
+    /**
+     * Resolve the lowercased class name introduced by a `new` expression.
+     *
+     * @param array<int, mixed> $tokens Token stream.
+     * @param int $index Offset of the T_NEW token.
+     * @return string Lowercased class name, or empty when unresolved.
+     */
+    private static function constructedClass(array $tokens, int $index): string
+    {
+        for ($next = $index + 1, $count = count($tokens); $next < $count; $next++) {
+            $token = $tokens[$next];
+            if (is_array($token) && in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT, T_NS_SEPARATOR], true)) {
+                continue;
+            }
+
+            return is_array($token) && $token[0] === T_STRING && is_string($token[1])
+                ? strtolower($token[1])
+                : '';
+        }
+
+        return '';
     }
 
     /**
