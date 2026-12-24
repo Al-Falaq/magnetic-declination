@@ -1,0 +1,16 @@
+{
+    "manifest_version": "1.0",
+    "status": "research",
+    "dataset_id": "example.authoritative.research-only.v1",
+    "revision": "research-placeholder",
+    "source_url": null,
+    "access_date": null,
+    "version": null,
+    "license": null,
+    "owner": null,
+    "valid_from": 2020.0,
+    "valid_to": 2030.0,
+    "sha256": "b615bcd379456f8f19cf1a808687f03dafe7d8fe89ed19adce9dc786860b7836",
+    "previous_revision": null,
+    "data_file": "src/Magnetic/Example/data/declination.php"
+}

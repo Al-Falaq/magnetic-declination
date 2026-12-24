@@ -1,0 +1,58 @@
+{
+    "name": "al-falaq/magnetic-declination",
+    "description": "Optional caller-supplied magnetic declination adapter for al-falaq Qibla compass headings.",
+    "keywords": ["islam", "qibla", "magnetic", "declination", "compass", "al-falaq"],
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Al-Falaq maintainers",
+            "homepage": "https://github.com/Al-Falaq"
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "al-falaq/al-falaq": "^0.8.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.0",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "AlFalaq\\Magnetic\\": "src/Magnetic/"
+        },
+        "exclude-from-classmap": [
+            "src/Magnetic/*/data/"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "AlFalaq\\Magnetic\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.2.0"
+        }
+    },
+    "scripts": {
+        "lint": "find src tests tools -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "stan": "phpstan analyse --memory-limit=1G",
+        "test": "phpunit",
+        "test-unit": "phpunit --no-coverage",
+        "manifest:verify": "php tools/verify_manifest.php --manifest docs/source-manifest.json",
+        "ci": [
+            "@lint",
+            "@cs",
+            "@stan",
+            "@test-unit",
+            "@manifest:verify"
+        ]
+    }
+}

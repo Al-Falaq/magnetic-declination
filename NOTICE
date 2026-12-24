@@ -1,0 +1,10 @@
+al-falaq/magnetic-declination
+
+Optional caller-supplied magnetic declination adapter for al-falaq.
+
+The shipped `example.authoritative.research-only.v1` data fixture is a
+synthetic placeholder for port plumbing, not third-party geomagnetic data and
+not a measured or modeled declination. No concrete model, source, coefficients
+or owner are claimed until docs/governance/model-admission-adr.md is accepted.
+
+Licensed under the MIT License. See LICENSE for the full licence text.
