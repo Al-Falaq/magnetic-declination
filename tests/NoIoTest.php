@@ -102,7 +102,9 @@ final class NoIoTest extends TestCase
             . ' $g = microtime(true);'
             . ' $h = file("x");'
             . ' $i = getenv("HOME");'
-            . ' $j = $_SERVER["argv"];';
+            . ' $j = $_SERVER["argv"];'
+            . ' $k = new \DateTimeImmutable();'
+            . ' $l = new \DateTime();';
 
         self::assertSame([
             'file_get_contents',
@@ -115,6 +117,7 @@ final class NoIoTest extends TestCase
             'file',
             'getenv',
             '$_SERVER',
+            'new DateTime',
         ], self::violations($seeded));
     }
 
@@ -194,9 +197,15 @@ final class NoIoTest extends TestCase
                 continue;
             }
 
-            return is_array($token) && $token[0] === T_STRING && is_string($token[1])
-                ? strtolower($token[1])
-                : '';
+            if (is_array($token)
+                && in_array($token[0], [T_STRING, T_NAME_FULLY_QUALIFIED, T_NAME_QUALIFIED, T_NAME_RELATIVE], true)
+                && is_string($token[1])) {
+                $segments = explode('\\', ltrim($token[1], '\\'));
+
+                return strtolower((string) end($segments));
+            }
+
+            return '';
         }
 
         return '';
