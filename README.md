@@ -1,10 +1,11 @@
 # al-falaq/magnetic-declination
 
 [![CI](https://github.com/Al-Falaq/magnetic-declination/actions/workflows/test.yml/badge.svg)](https://github.com/Al-Falaq/magnetic-declination/actions/workflows/test.yml)
-[![Version](https://img.shields.io/badge/version-untagged-lightgrey.svg)](https://github.com/Al-Falaq/magnetic-declination/tags)
-[![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-777BB4.svg)](https://www.php.net/)
+[![Latest Version](https://img.shields.io/packagist/v/al-falaq/magnetic-declination.svg)](https://packagist.org/packages/al-falaq/magnetic-declination)
+[![Total Downloads](https://img.shields.io/packagist/dt/al-falaq/magnetic-declination.svg)](https://packagist.org/packages/al-falaq/magnetic-declination)
+[![PHP Version](https://img.shields.io/packagist/php-v/al-falaq/magnetic-declination.svg)](https://www.php.net/)
 [![Status](https://img.shields.io/badge/status-research%20preview-orange.svg)](docs/governance/model-admission-adr.md)
-[![License](https://img.shields.io/github/license/Al-Falaq/magnetic-declination.svg)](LICENSE)
+[![License](https://img.shields.io/packagist/l/al-falaq/magnetic-declination.svg)](LICENSE)
 
 Optional caller-supplied magnetic-declination adapter for
 [`al-falaq/al-falaq`](https://github.com/Al-Falaq/al-falaq) Qibla compass
